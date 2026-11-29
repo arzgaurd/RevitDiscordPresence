@@ -71,7 +71,7 @@ $xml = @"
 [System.IO.File]::WriteAllText($manifest, $xml, $utf8)
 
 # The add-in reads this when its settings.json has no Application ID. It sits next to the DLL because
-# AppData writes from packaged apps (e.g. a terminal inside the Claude desktop app) can be redirected
+# AppData writes from packaged (MSIX) apps, such as a terminal built into one, can be redirected
 # where Revit can't see them; the Revit add-ins folder isn't affected.
 # Without -ClientId, carry over the ID last saved in Revit's settings (the add-in prefers this file over
 # settings.json, so a stale copy here would undo a change made in the Settings dialog).

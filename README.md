@@ -53,7 +53,7 @@ Each build goes into its own dated folder under `%APPDATA%\Autodesk\Revit\Addins
 - **Updating:** run `.\deploy.ps1` again. It keeps the Application ID you last used.
 - **Removing:** run `.\deploy.ps1 -Uninstall`.
 
-The Application ID is written to `discord-app-id.txt` next to the DLL. When Revit starts, the add-in copies it into its settings. It's stored there rather than in `%APPDATA%\RevitDiscordPresence` because packaged apps, such as a terminal inside the Claude desktop app, have new AppData folders silently redirected where Revit can't see them.
+The Application ID is written to `discord-app-id.txt` next to the DLL. When Revit starts, the add-in copies it into its settings. It's stored there rather than in `%APPDATA%\RevitDiscordPresence` because when deploy.ps1 runs from a terminal inside a packaged (MSIX) Windows app, new AppData folders are silently redirected where Revit can't see them.
 
 You can also change the ID inside Revit: **Add-Ins → Discord → Settings**. It takes effect immediately, and the dialog updates both copies.
 

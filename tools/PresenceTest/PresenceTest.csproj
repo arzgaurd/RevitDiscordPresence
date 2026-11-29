@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+  </PropertyGroup>
+
+  <!-- Uses the add-in's own pipe client, so a pass here means the add-in can talk to Discord too. -->
+  <ItemGroup>
+    <Compile Include="..\..\src\RevitDiscordPresence\Discord\DiscordIpcClient.cs" Link="DiscordIpcClient.cs" />
+  </ItemGroup>
+
+</Project>

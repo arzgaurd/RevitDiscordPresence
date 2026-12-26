@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Text.Json;
 
@@ -30,6 +31,12 @@ namespace RevitDiscordPresence.Config
 
         /// <summary>Art asset key for the large image (uploaded in the Discord developer portal).</summary>
         public string LargeImageKey { get; set; } = "logo";
+
+        /// <summary>Show Revit's own icons. Turn on once the exported ones are uploaded to Discord.</summary>
+        public bool UseRevitIcons { get; set; }
+
+        /// <summary>Icon keys written by the last export (Discord > Export Icons).</summary>
+        public List<string> RevitIcons { get; set; } = new List<string>();
 
         private static readonly JsonSerializerOptions Options = new JsonSerializerOptions
         {
@@ -124,6 +131,8 @@ namespace RevitDiscordPresence.Config
             IdleMinutes = Math.Clamp(IdleMinutes, 1, 120);
             SlideshowSeconds = Math.Clamp(SlideshowSeconds, 8, 300);
             if (string.IsNullOrWhiteSpace(LargeImageKey)) LargeImageKey = "logo";
+            RevitIcons ??= new List<string>();
+            if (RevitIcons.Count == 0) UseRevitIcons = false;
         }
     }
 }

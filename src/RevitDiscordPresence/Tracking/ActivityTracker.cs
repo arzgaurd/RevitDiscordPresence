@@ -27,10 +27,11 @@ namespace RevitDiscordPresence.Tracking
         public string? FamilyCategory { get; private set; }
 
         public string? ViewLabel { get; private set; }
-        public string ViewIcon { get; private set; } = "view_plan";
+        public string ViewIcon { get; private set; } = "floor_plan";
 
         /// <summary>Short-lived event to show ("Synced with central").</summary>
         public string? MomentText { get; private set; }
+        public string? MomentIcon { get; private set; }
         public DateTime MomentUntilUtc { get; private set; }
 
         /// <summary>Start time of Discord's live timer: the current project, else the open document, else the session.</summary>
@@ -97,9 +98,10 @@ namespace RevitDiscordPresence.Tracking
             _closingKey = null;
         }
 
-        public void ShowMoment(string text, TimeSpan duration)
+        public void ShowMoment(string text, string icon, TimeSpan duration)
         {
             MomentText = text;
+            MomentIcon = icon;
             MomentUntilUtc = DateTime.UtcNow + duration;
         }
 

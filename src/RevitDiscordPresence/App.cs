@@ -11,6 +11,7 @@ using Autodesk.Revit.UI.Events;
 using RevitDiscordPresence.Config;
 using RevitDiscordPresence.Discord;
 using RevitDiscordPresence.Presence;
+using RevitDiscordPresence.RevitIcons;
 using RevitDiscordPresence.Stats;
 using RevitDiscordPresence.Tracking;
 using RevitDiscordPresence.UI;
@@ -200,7 +201,7 @@ namespace RevitDiscordPresence
             {
                 if (e.Status != RevitAPIEventStatus.Succeeded) return;
                 _stats?.RecordSave();
-                _tracker.ShowMoment("Saved", MomentDuration);
+                _tracker.ShowMoment("Saved", "save", MomentDuration);
             }
             catch (Exception ex) { Log.Error("DocumentSaved", ex); }
         }
@@ -211,7 +212,7 @@ namespace RevitDiscordPresence
             {
                 if (e.Status != RevitAPIEventStatus.Succeeded) return;
                 _stats?.RecordSave();
-                _tracker.ShowMoment("Saved", MomentDuration);
+                _tracker.ShowMoment("Saved", "save", MomentDuration);
             }
             catch (Exception ex) { Log.Error("DocumentSavedAs", ex); }
         }
@@ -222,7 +223,7 @@ namespace RevitDiscordPresence
             {
                 if (e.Status != RevitAPIEventStatus.Succeeded) return;
                 _stats?.RecordSync();
-                _tracker.ShowMoment("Synced with central", MomentDuration);
+                _tracker.ShowMoment("Synced with central", "sync", MomentDuration);
             }
             catch (Exception ex) { Log.Error("Synced", ex); }
         }
@@ -233,7 +234,7 @@ namespace RevitDiscordPresence
             {
                 if (e.Status != RevitAPIEventStatus.Succeeded) return;
                 string format = e.Format.ToString().Trim(); // ImportExportFileFormat: DWG, PDF, IFC...
-                _tracker.ShowMoment(format.Length > 0 ? "Exported " + format : "Exported a file", MomentDuration);
+                _tracker.ShowMoment(format.Length > 0 ? "Exported " + format : "Exported a file", "export", MomentDuration);
             }
             catch (Exception ex) { Log.Error("FileExported", ex); }
         }
@@ -243,7 +244,7 @@ namespace RevitDiscordPresence
             try
             {
                 if (e.Status != RevitAPIEventStatus.Succeeded) return;
-                _tracker.ShowMoment("Printed sheets", MomentDuration);
+                _tracker.ShowMoment("Printed sheets", "print", MomentDuration);
             }
             catch (Exception ex) { Log.Error("DocumentPrinted", ex); }
         }
@@ -281,7 +282,14 @@ namespace RevitDiscordPresence
                 Image = Icons.Gear(16),
                 LargeImage = Icons.Gear(32),
             };
-            panel.AddStackedItems(stats, settings);
+            var export = new PushButtonData("rdp_icons", "Export Icons", assembly, typeof(ExportIconsCommand).FullName)
+            {
+                ToolTip = "Copy Revit's own icons to a folder, ready to upload to your Discord application.",
+                AvailabilityClassName = available,
+                Image = Icons.Picture(16),
+                LargeImage = Icons.Picture(32),
+            };
+            panel.AddStackedItems(stats, settings, export);
         }
 
         internal void TogglePresence()
@@ -307,6 +315,49 @@ namespace RevitDiscordPresence
                 _publisher?.SetClientId(_settings.ClientId);
                 Log.DiscoveryEnabled = _settings.LogDiscovery;
                 Log.Info("Settings saved");
+            }
+        }
+
+        internal void ExportIcons()
+        {
+            IconExporter.Result result;
+            try
+            {
+                result = IconExporter.Export();
+            }
+            catch (Exception ex)
+            {
+                Log.Error("ExportIcons", ex);
+                TaskDialog.Show("Discord Presence", "The icons could not be exported: " + ex.Message);
+                return;
+            }
+
+            _settings.RevitIcons = result.Exported;
+            _settings.Normalize();
+            _settings.Save();
+
+            var sb = new StringBuilder();
+            if (result.Missing.Count > 0)
+            {
+                sb.AppendLine("Not found: " + string.Join(", ", result.Missing) + ". These fall back to another Revit icon.");
+                sb.AppendLine();
+            }
+
+            sb.AppendLine("Next:");
+            sb.AppendLine("1. In the Discord developer portal, open your application, then Rich Presence > Art Assets.");
+            sb.AppendLine("2. Upload every PNG from the icon folder. Keep the file names.");
+            sb.AppendLine("3. In Revit, open Discord > Settings and tick \"Show Revit's own icons\".");
+            var dialog = new TaskDialog("Discord Presence")
+            {
+                MainInstruction = "Exported " + result.Exported.Count + " Revit icons",
+                MainContent = sb.ToString(),
+                CommonButtons = TaskDialogCommonButtons.Close,
+            };
+            dialog.AddCommandLink(TaskDialogCommandLinkId.CommandLink1, "Open the icon folder and the Discord developer portal");
+            if (dialog.Show() == TaskDialogResult.CommandLink1)
+            {
+                SettingsWindow.Open("https://discord.com/developers/applications");
+                SettingsWindow.Open(IconExporter.Folder);
             }
         }
 
@@ -338,7 +389,8 @@ namespace RevitDiscordPresence
                 var activity = JsonNode.Parse(Compose(now));
                 sb.AppendLine("  " + activity?["details"]);
                 sb.AppendLine("  " + activity?["state"]);
-                sb.AppendLine("  icon: " + (activity?["assets"]?["small_image"]?.ToString() ?? "none"));
+                sb.AppendLine("  large icon: " + (activity?["assets"]?["large_image"]?.ToString() ?? "none")
+                    + ", small icon: " + (activity?["assets"]?["small_image"]?.ToString() ?? "none"));
             }
             catch (Exception ex)
             {

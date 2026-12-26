@@ -17,6 +17,8 @@ namespace RevitDiscordPresence.UI
         private readonly CheckBox _background = new CheckBox { Content = "Count Revit in the background as idle" };
         private readonly CheckBox _hooks = new CheckBox { Content = "Show Align, Move, Copy... as tools (needs a Revit restart)" };
 
+        private readonly CheckBox _revitIcons = new CheckBox { Content = "Show Revit's own icons (export them and upload them to Discord first)" };
+
         public SettingsWindow(Settings settings, IntPtr owner)
         {
             _settings = settings;
@@ -31,6 +33,8 @@ namespace RevitDiscordPresence.UI
             _slides.Text = settings.SlideshowSeconds.ToString();
             _background.IsChecked = settings.IdleWhenRevitInBackground;
             _hooks.IsChecked = settings.HookCommands;
+            _revitIcons.IsChecked = settings.UseRevitIcons;
+            _revitIcons.IsEnabled = settings.RevitIcons.Count > 0;
 
             var grid = new Grid { Margin = new Thickness(16) };
             grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -65,6 +69,7 @@ namespace RevitDiscordPresence.UI
             AddRow("Seconds per idle slide", _slides);
             AddWide(_background);
             AddWide(_hooks);
+            AddWide(_revitIcons);
 
             var portal = new TextBlock { Margin = new Thickness(0, 10, 0, 0) };
             var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run("Open the Discord developer portal"));
@@ -90,6 +95,7 @@ namespace RevitDiscordPresence.UI
             if (int.TryParse(_slides.Text, out int slides)) _settings.SlideshowSeconds = slides;
             _settings.IdleWhenRevitInBackground = _background.IsChecked == true;
             _settings.HookCommands = _hooks.IsChecked == true;
+            _settings.UseRevitIcons = _revitIcons.IsChecked == true;
             _settings.Normalize();
             _settings.Save();
             DialogResult = true;

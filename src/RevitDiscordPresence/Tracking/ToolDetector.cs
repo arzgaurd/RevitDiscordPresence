@@ -28,7 +28,7 @@ namespace RevitDiscordPresence.Tracking
         private DateTime _commandSeen;
         private string? _commandRibbon;
         private bool _commandPending;
-        private string? _pendingLabel;
+        private ToolInfo? _pendingTool;
         private string _pendingTransaction = "";
 
         public ToolDetector(Func<IntPtr> mainWindow)
@@ -47,7 +47,7 @@ namespace RevitDiscordPresence.Tracking
         {
             int bound = 0;
             var done = new HashSet<string>(StringComparer.Ordinal);
-            foreach (var (command, label, transaction) in ToolNames.CommandHooks)
+            foreach (var (command, label, transaction, icon) in ToolNames.CommandHooks)
             {
                 if (!done.Add(command)) continue;
                 if (!Enum.TryParse(command, out PostableCommand postable))
@@ -66,9 +66,10 @@ namespace RevitDiscordPresence.Tracking
                     }
 
                     AddInCommandBinding binding = app.CreateAddInCommandBinding(id);
-                    string l = label, t = transaction;
+                    var tool = new ToolInfo(label, true, icon);
+                    string t = transaction;
                     // BeforeExecuted only: Executed is never handled, so Revit still runs its own command.
-                    binding.BeforeExecuted += (s, e) => OnCommandStarting(l, t);
+                    binding.BeforeExecuted += (s, e) => OnCommandStarting(tool, t);
                     bound++;
                 }
                 catch (Exception ex)
@@ -108,7 +109,7 @@ namespace RevitDiscordPresence.Tracking
             if (_commandPending)
             {
                 _commandPending = false;
-                _command = new ToolInfo(_pendingLabel ?? "Modifying", true);
+                _command = _pendingTool;
                 _commandTransaction = _pendingTransaction;
                 _commandStart = _commandSeen = now;
                 _commandRibbon = ribbon;
@@ -132,10 +133,10 @@ namespace RevitDiscordPresence.Tracking
             else Current = null;
         }
 
-        private void OnCommandStarting(string label, string transaction)
+        private void OnCommandStarting(ToolInfo tool, string transaction)
         {
             // Runs inside Revit's command dispatch: just record it, Update() does the rest.
-            _pendingLabel = label;
+            _pendingTool = tool;
             _pendingTransaction = transaction;
             _commandPending = true;
         }

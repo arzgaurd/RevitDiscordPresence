@@ -49,6 +49,14 @@ namespace RevitDiscordPresence.UI
             dc.DrawEllipse(new SolidColorBrush(Grey), null, c, s * 0.11, s * 0.11);
         });
 
+        public static BitmapSource Picture(int size) => Draw(size, (dc, s) =>
+        {
+            dc.DrawRoundedRectangle(new SolidColorBrush(Blurple), null, new Rect(0, 0, s, s), s * 0.22, s * 0.22);
+            dc.DrawRectangle(null, new Pen(Brushes.White, s * 0.08), new Rect(s * 0.2, s * 0.24, s * 0.6, s * 0.52));
+            dc.DrawEllipse(Brushes.White, null, new Point(s * 0.38, s * 0.42), s * 0.07, s * 0.07);
+            dc.DrawLine(new Pen(Brushes.White, s * 0.08), new Point(s * 0.3, s * 0.7), new Point(s * 0.68, s * 0.42));
+        });
+
         private static BitmapSource Draw(int size, Action<DrawingContext, double> draw)
         {
             var visual = new DrawingVisual();

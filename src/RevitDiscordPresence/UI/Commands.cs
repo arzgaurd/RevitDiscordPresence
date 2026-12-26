@@ -34,6 +34,17 @@ namespace RevitDiscordPresence.UI
     }
 
     [Transaction(TransactionMode.ReadOnly)]
+    public sealed class ExportIconsCommand : IExternalCommand
+    {
+        public Result Execute(ExternalCommandData data, ref string message, ElementSet elements)
+        {
+            try { App.Instance?.ExportIcons(); }
+            catch (Exception ex) { Log.Error("ExportIcons", ex); }
+            return Result.Succeeded;
+        }
+    }
+
+    [Transaction(TransactionMode.ReadOnly)]
     public sealed class SettingsCommand : IExternalCommand
     {
         public Result Execute(ExternalCommandData data, ref string message, ElementSet elements)

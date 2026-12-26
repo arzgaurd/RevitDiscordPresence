@@ -7,7 +7,7 @@ Playing Revit 2027
 Placing walls
 Floor Plan: Level 1 · session 3h 12m
 02:14:33 elapsed                         ← time on the current project
-[logo]  (small icon: the active view type)
+[Wall icon]  (small badge: the Revit logo)
 ```
 
 - **Shown in priority order:**
@@ -29,6 +29,7 @@ Floor Plan: Level 1 · session 3h 12m
   - syncs
 
   The timer keeps running while you're idle.
+- **Icons:** the large picture is Revit's own icon for the tool, selection or view, once you've set up [Revit's own icons](#revits-own-icons). Until then it's a hand-drawn logo with a small view icon.
 - **Privacy:** the project name is never sent to Discord, but view and sheet names are. Stats stay on your PC in `%APPDATA%\RevitDiscordPresence\stats.json`.
 
 ## One-time Discord setup
@@ -39,6 +40,18 @@ Floor Plan: Level 1 · session 3h 12m
 4. In the Discord app, go to **User Settings → Activity Privacy** and turn on **Share your detected activities with others**.
 
 The logo is a generic "levels" mark drawn by `tools/IconGen`. You can replace `logo.png` with any image you have the rights to use.
+
+## Revit's own icons
+
+The add-in can copy the icons from your own Revit: the picture on the Wall button, the Door button, each view type and so on, plus the Revit program icon.
+
+1. In Revit, choose **Add-Ins → Discord → Export Icons**. It writes about 135 PNGs to `%APPDATA%\RevitDiscordPresence\revit-icons`. For the cleanest result, use Revit's light theme.
+2. In the developer portal, open your application, go to **Rich Presence → Art Assets** and upload all of them. Keep the file names. They start with `rvt_`, so they don't clash with the hand-drawn set.
+3. In Revit, open **Discord → Settings** and tick **Show Revit's own icons**.
+
+A tool without its own icon shows Revit's Modify arrow, and the idle and Home screens show the Revit logo. `%APPDATA%\RevitDiscordPresence\revit-icons-report.txt` lists what was found and what wasn't. To change which icon a tool gets, edit `RevitIcons/IconCatalog.cs`.
+
+These icons and the Revit logo belong to Autodesk, whose [trademark guidelines](https://www.autodesk.com/company/legal-notices-trademarks/trademarks/guidelines-for-use) ask for permission to use them. That's why they aren't in this repo, and `.gitignore` keeps them out.
 
 ## Install / update
 
@@ -63,7 +76,8 @@ You can also change the ID inside Revit: **Add-Ins → Discord → Settings**. I
 |---|---|
 | **Presence On/Off** | Shows or hides your status on Discord. |
 | **Stats** | Your hours, edits and connection state, plus the exact text Discord is showing and the raw ribbon/status-bar text the tool detection sees. |
-| **Settings** | Application ID, idle minutes, slide length, background-counts-as-idle, command hooks. |
+| **Settings** | Application ID, idle minutes, slide length, background-counts-as-idle, command hooks, Revit's own icons. |
+| **Export Icons** | Copies Revit's own icons to a folder, ready to upload to Discord. |
 
 ## Testing the Discord connection without Revit
 

@@ -2,3 +2,7 @@ bin/
 obj/
 .vs/
 *.user
+
+# Autodesk's icons (Discord > Export Icons): never commit them
+revit-icons/
+rvt_*.png

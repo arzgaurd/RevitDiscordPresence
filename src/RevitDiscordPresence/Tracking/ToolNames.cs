@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using RevitDiscordPresence.RevitIcons;
 
 namespace RevitDiscordPresence.Tracking
 {
-    /// <summary>What the user is doing right now, in words for the status line.</summary>
-    internal sealed record ToolInfo(string Text, bool IsTool);
+    /// <summary>What the user is doing right now: words for the status line and an <see cref="IconCatalog"/> key.</summary>
+    internal sealed record ToolInfo(string Text, bool IsTool, string? Icon = null);
 
     /// <summary>
     /// Friendly names for Revit tools. Contextual ribbon tabs ("Modify | Place Wall") are turned into
@@ -15,37 +16,37 @@ namespace RevitDiscordPresence.Tracking
     internal static class ToolNames
     {
         /// <summary>
-        /// PostableCommand names to hook (BeforeExecuted only), their label, and a word that appears in the
-        /// transaction name they commit (used to keep the label alive while the tool is in use).
+        /// PostableCommand names to hook (BeforeExecuted only), their label, a word that appears in the
+        /// transaction name they commit (used to keep the label alive while the tool is in use), and their icon.
         /// Names that don't exist in this Revit version are skipped.
         /// </summary>
-        public static readonly (string Command, string Label, string Transaction)[] CommandHooks =
+        public static readonly (string Command, string Label, string Transaction, string Icon)[] CommandHooks =
         {
-            ("Align", "Aligning", "Align"),
-            ("Move", "Moving elements", "Move"),
-            ("Copy", "Copying elements", "Copy"),
-            ("Rotate", "Rotating elements", "Rotate"),
-            ("MirrorPickAxis", "Mirroring elements", "Mirror"),
-            ("MirrorDrawAxis", "Mirroring elements", "Mirror"),
-            ("Offset", "Offsetting", "Offset"),
-            ("TrimOrExtendToCorner", "Trimming / extending", "Trim"),
-            ("TrimOrExtendSingleElement", "Trimming / extending", "Extend"),
-            ("TrimOrExtendMultipleElements", "Trimming / extending", "Extend"),
-            ("SplitElement", "Splitting elements", "Split"),
-            ("SplitWithGap", "Splitting elements", "Split"),
-            ("Array", "Arraying elements", "Array"),
-            ("Scale", "Scaling elements", "Scale"),
-            ("MeasureBetweenTwoReferences", "Measuring", "Measure"),
-            ("MeasureAlongAnElement", "Measuring", "Measure"),
-            ("AlignedDimension", "Dimensioning", "Dimension"),
-            ("LinearDimension", "Dimensioning", "Dimension"),
-            ("AngularDimension", "Dimensioning", "Dimension"),
-            ("TagByCategory", "Tagging", "Tag"),
-            ("Text", "Adding text", "Text"),
-            ("DetailLine", "Drawing detail lines", "Detail"),
-            ("Section", "Cutting a section", "Section"),
-            ("Callout", "Adding a callout", "Callout"),
-            ("MatchTypeProperties", "Matching types", "Match"),
+            ("Align", "Aligning", "Align", "align"),
+            ("Move", "Moving elements", "Move", "move"),
+            ("Copy", "Copying elements", "Copy", "copy"),
+            ("Rotate", "Rotating elements", "Rotate", "rotate"),
+            ("MirrorPickAxis", "Mirroring elements", "Mirror", "mirror_pick"),
+            ("MirrorDrawAxis", "Mirroring elements", "Mirror", "mirror_draw"),
+            ("Offset", "Offsetting", "Offset", "offset"),
+            ("TrimOrExtendToCorner", "Trimming / extending", "Trim", "trim_corner"),
+            ("TrimOrExtendSingleElement", "Trimming / extending", "Extend", "trim_single"),
+            ("TrimOrExtendMultipleElements", "Trimming / extending", "Extend", "trim_multiple"),
+            ("SplitElement", "Splitting elements", "Split", "split"),
+            ("SplitWithGap", "Splitting elements", "Split", "split_gap"),
+            ("Array", "Arraying elements", "Array", "array"),
+            ("Scale", "Scaling elements", "Scale", "scale"),
+            ("MeasureBetweenTwoReferences", "Measuring", "Measure", "measure"),
+            ("MeasureAlongAnElement", "Measuring", "Measure", "measure"),
+            ("AlignedDimension", "Dimensioning", "Dimension", "dimension"),
+            ("LinearDimension", "Dimensioning", "Dimension", "dimension"),
+            ("AngularDimension", "Dimensioning", "Dimension", "dimension"),
+            ("TagByCategory", "Tagging", "Tag", "tag"),
+            ("Text", "Adding text", "Text", "text"),
+            ("DetailLine", "Drawing detail lines", "Detail", "detail_line"),
+            ("Section", "Cutting a section", "Section", "section"),
+            ("Callout", "Adding a callout", "Callout", "callout"),
+            ("MatchTypeProperties", "Matching types", "Match", "match_type"),
         };
 
         /// <summary>Exact contextual-tab titles (the part after "Modify |") with hand-written text.</summary>
@@ -75,6 +76,12 @@ namespace RevitDiscordPresence.Tracking
             int bar = t.IndexOf('|');
             if (bar >= 0) t = t.Substring(bar + 1);
             t = t.Trim();
+            ToolInfo info = Describe(t);
+            return info with { Icon = info.Icon ?? IconCatalog.Match(t) ?? IconCatalog.Modify };
+        }
+
+        private static ToolInfo Describe(string t)
+        {
             if (t.Length == 0) return new ToolInfo("Modifying", false);
 
             if (Special.TryGetValue(t, out var special)) return special;
